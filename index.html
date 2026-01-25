@@ -3,330 +3,509 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>静的動画リンク抽出ツール</title>
+    <title>ダークテーマ 動画・画像抽出ツール</title>
     <style>
+        /* ダークテーマ全体スタイル */
+        :root {
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-tertiary: #252525;
+            --surface-primary: #2d2d2d;
+            --surface-secondary: #383838;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --accent-primary: #4dabf7;
+            --accent-secondary: #339af0;
+            --success: #51cf66;
+            --warning: #fcc419;
+            --error: #ff6b6b;
+            --border-color: #404040;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
             line-height: 1.6;
-            color: #333;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             padding: 20px;
         }
-        
+
         .container {
-            max-width: 1200px;
+            max-width: 1400px;
             margin: 0 auto;
+            padding: 0 20px;
         }
-        
+
+        /* ヘッダー */
         header {
             text-align: center;
-            margin-bottom: 40px;
-            color: white;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
-        }
-        
-        header h1 {
-            font-size: 2.8rem;
-            margin-bottom: 10px;
-        }
-        
-        header p {
-            font-size: 1.2rem;
-            opacity: 0.9;
-        }
-        
-        .card {
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-            overflow: hidden;
+            padding: 40px 0 30px;
+            border-bottom: 1px solid var(--border-color);
             margin-bottom: 30px;
         }
-        
-        .input-section {
-            padding: 40px;
-            border-bottom: 1px solid #eee;
+
+        .header-icon {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            color: var(--accent-primary);
         }
-        
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--accent-primary), #9775fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* 入力エリア */
+        .input-card {
+            background: var(--surface-primary);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
         .input-group {
             display: flex;
             gap: 15px;
             margin-bottom: 20px;
         }
-        
+
         #urlInput {
             flex: 1;
             padding: 18px 25px;
             font-size: 1.1rem;
-            border: 2px solid #e0e0e0;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
             border-radius: 12px;
+            color: var(--text-primary);
             transition: all 0.3s ease;
         }
-        
+
         #urlInput:focus {
             outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(77, 171, 247, 0.2);
         }
-        
+
         #urlInput::placeholder {
-            color: #aaa;
+            color: var(--text-secondary);
         }
-        
-        button {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+        #crawlBtn {
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
             color: white;
             border: none;
-            padding: 18px 40px;
+            padding: 18px 45px;
             font-size: 1.1rem;
             font-weight: 600;
             border-radius: 12px;
             cursor: pointer;
             transition: all 0.3s ease;
             white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
         }
-        
-        button:hover {
+
+        #crawlBtn:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            box-shadow: 0 8px 20px rgba(77, 171, 247, 0.3);
         }
-        
-        button:active {
+
+        #crawlBtn:active:not(:disabled) {
             transform: translateY(0);
         }
-        
-        button:disabled {
+
+        #crawlBtn:disabled {
             opacity: 0.6;
             cursor: not-allowed;
             transform: none !important;
         }
-        
-        .info-box {
-            background: #f8f9ff;
-            padding: 15px 20px;
+
+        /* タブナビゲーション */
+        .tab-nav {
+            display: flex;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 6px;
+            margin: 40px 0 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 16px 20px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            font-weight: 600;
+            color: var(--text-secondary);
             border-radius: 10px;
-            border-left: 4px solid #667eea;
-            font-size: 0.95rem;
-            color: #555;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 1rem;
         }
-        
+
+        .tab-btn.active {
+            background: var(--surface-primary);
+            color: var(--accent-primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-btn i {
+            font-size: 1.1rem;
+        }
+
+        /* 結果表示エリア */
         .results-section {
-            padding: 40px;
+            background: var(--surface-primary);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
         }
-        
-        .results-section.hidden {
-            display: none;
-        }
-        
+
         .results-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
         }
-        
+
         .results-header h2 {
             font-size: 1.8rem;
-            color: #333;
+            color: var(--text-primary);
         }
-        
-        #resultsCount {
-            background: #667eea;
+
+        .results-count {
+            background: var(--accent-primary);
             color: white;
-            padding: 6px 15px;
+            padding: 8px 20px;
             border-radius: 20px;
             font-weight: 600;
+            font-size: 1.1rem;
         }
-        
-        .video-list {
+
+        /* カードグリッド */
+        .media-grid {
             display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
             gap: 25px;
         }
-        
-        .video-item {
-            background: #f8f9ff;
-            border-radius: 12px;
+
+        .media-card {
+            background: var(--surface-secondary);
+            border-radius: 14px;
             padding: 25px;
-            border: 1px solid #e0e0ff;
+            border: 1px solid var(--border-color);
             transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
         }
-        
-        .video-item:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.15);
+
+        .media-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+            border-color: var(--accent-primary);
         }
-        
-        .video-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 15px;
-        }
-        
-        .video-type {
-            background: #764ba2;
+
+        .media-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--accent-primary);
             color: white;
             padding: 6px 15px;
             border-radius: 20px;
             font-size: 0.85rem;
             font-weight: 600;
         }
-        
-        .video-source {
-            font-family: monospace;
-            background: #f0f2ff;
-            padding: 15px;
-            border-radius: 8px;
-            margin: 15px 0;
-            overflow-x: auto;
-            font-size: 0.95rem;
-            border: 1px solid #e0e0ff;
-        }
-        
-        .video-actions {
+
+        .media-preview {
+            width: 100%;
+            height: 180px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
             display: flex;
-            gap: 15px;
-            margin-top: 20px;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-tertiary);
         }
-        
-        .btn-secondary {
-            background: #f0f2ff;
-            color: #667eea;
-            padding: 12px 25px;
+
+        .media-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .media-preview video {
+            max-width: 100%;
+            max-height: 100%;
             border-radius: 8px;
+        }
+
+        .media-info {
+            margin-bottom: 20px;
+        }
+
+        .media-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            word-break: break-all;
+        }
+
+        .media-url {
+            font-family: monospace, 'Courier New';
+            background: var(--bg-tertiary);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            overflow-x: auto;
+            white-space: nowrap;
+            margin-bottom: 10px;
+        }
+
+        /* アクションボタン */
+        .media-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px 20px;
+            text-align: center;
             text-decoration: none;
+            border-radius: 8px;
             font-weight: 600;
             font-size: 0.95rem;
-            transition: all 0.3s ease;
-            border: 1px solid #667eea;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
-        
-        .btn-secondary:hover {
-            background: #667eea;
+
+        .action-btn.open {
+            background: var(--surface-primary);
+            color: var(--accent-primary);
+            border: 1px solid var(--accent-primary);
+        }
+
+        .action-btn.open:hover {
+            background: rgba(77, 171, 247, 0.1);
+        }
+
+        .action-btn.download {
+            background: var(--success);
             color: white;
+            border: 1px solid var(--success);
         }
-        
-        .loader {
+
+        .action-btn.download:hover {
+            background: #40ba57;
+        }
+
+        .action-btn.copy {
+            background: var(--warning);
+            color: #000;
+            border: 1px solid var(--warning);
+        }
+
+        .action-btn.copy:hover {
+            background: #f1b900;
+        }
+
+        /* ステータス表示 */
+        .status-box {
+            background: var(--surface-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid var(--accent-primary);
             display: none;
-            text-align: center;
-            padding: 40px;
         }
-        
+
+        .status-box.active {
+            display: block;
+        }
+
+        .status-box.error {
+            border-left-color: var(--error);
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        .status-box.success {
+            border-left-color: var(--success);
+            background: rgba(81, 207, 102, 0.1);
+        }
+
+        /* ローダー */
+        .loader {
+            text-align: center;
+            padding: 50px 20px;
+            display: none;
+        }
+
         .loader.active {
             display: block;
         }
-        
+
         .spinner {
-            width: 50px;
-            height: 50px;
-            border: 5px solid #f0f2ff;
-            border-top: 5px solid #667eea;
+            width: 60px;
+            height: 60px;
+            border: 5px solid var(--border-color);
+            border-top: 5px solid var(--accent-primary);
             border-radius: 50%;
             animation: spin 1s linear infinite;
-            margin: 0 auto 20px;
+            margin: 0 auto 25px;
         }
-        
+
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
-        
+
+        /* 空状態 */
         .empty-state {
             text-align: center;
-            padding: 50px 20px;
-            color: #666;
+            padding: 60px 20px;
+            color: var(--text-secondary);
         }
-        
+
         .empty-state i {
-            font-size: 4rem;
-            color: #ddd;
-            margin-bottom: 20px;
+            font-size: 4.5rem;
+            color: var(--border-color);
+            margin-bottom: 25px;
+            opacity: 0.7;
         }
-        
-        .error-message {
-            background: #fff0f0;
-            color: #d32f2f;
-            padding: 20px;
-            border-radius: 12px;
-            margin-top: 20px;
-            border-left: 4px solid #d32f2f;
-            display: none;
+
+        .empty-state h3 {
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+            color: var(--text-primary);
         }
-        
-        .error-message.active {
-            display: block;
-        }
-        
+
+        /* フッター */
         footer {
             text-align: center;
-            color: white;
+            padding: 30px;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-color);
             margin-top: 40px;
-            padding: 20px;
-            opacity: 0.8;
             font-size: 0.95rem;
         }
-        
+
         /* レスポンシブ対応 */
+        @media (max-width: 992px) {
+            .media-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+
         @media (max-width: 768px) {
             .input-group {
                 flex-direction: column;
             }
             
-            button {
+            #crawlBtn {
                 width: 100%;
                 padding: 18px 20px;
             }
             
-            header h1 {
-                font-size: 2.2rem;
+            .tab-nav {
+                flex-direction: column;
             }
             
-            .video-actions {
+            .tab-btn {
+                justify-content: flex-start;
+                padding: 18px 25px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .media-actions {
                 flex-direction: column;
             }
         }
-        
-        /* タブ切り替え */
-        .tab-nav {
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            .input-card, .results-section {
+                padding: 20px;
+            }
+            
+            .media-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 詳細設定 */
+        .details-section {
+            background: var(--surface-primary);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .details-section h3 {
+            margin-bottom: 15px;
+            color: var(--accent-primary);
+        }
+
+        .settings {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .setting-item {
             display: flex;
-            background: #f0f2ff;
-            border-radius: 12px;
-            padding: 5px;
-            margin-bottom: 30px;
+            align-items: center;
+            gap: 12px;
         }
-        
-        .tab-btn {
-            flex: 1;
-            padding: 15px;
-            text-align: center;
-            background: none;
-            border: none;
-            font-weight: 600;
-            color: #666;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-        
-        .tab-btn.active {
-            background: white;
-            color: #667eea;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-        
-        .tab-content {
-            display: none;
-        }
-        
-        .tab-content.active {
-            display: block;
+
+        .setting-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-primary);
         }
     </style>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -334,131 +513,139 @@
 <body>
     <div class="container">
         <header>
-            <h1><i class="fas fa-video"></i> 静的動画リンク抽出ツール</h1>
-            <p>URLを入力すると、ページ内の動画リンクを自動的に検出します</p>
+            <div class="header-icon">
+                <i class="fas fa-film"></i>
+            </div>
+            <h1>静的動画・画像リンク抽出ツール</h1>
+            <p class="subtitle">
+                単一のHTMLファイルで動作する完全な静的クローラー。サーバー不要で動画と画像のリンクを抽出します。
+            </p>
         </header>
-        
-        <div class="card">
-            <div class="input-section">
+
+        <main>
+            <!-- 入力エリア -->
+            <div class="input-card">
                 <div class="input-group">
                     <input 
                         type="url" 
                         id="urlInput" 
-                        placeholder="https://example.com/video-page" 
+                        placeholder="https://example.com" 
                         autocomplete="off"
+                        value=""
                     >
                     <button id="crawlBtn">
-                        <i class="fas fa-search"></i> 動画リンクを抽出
+                        <i class="fas fa-search"></i> リンクを抽出
                     </button>
                 </div>
                 
-                <div class="info-box">
-                    <i class="fas fa-info-circle"></i> 
-                    このツールは静的HTMLページ内の動画リンク（MP4, WebM, OGG, M3U8など）を抽出します。動的コンテンツやストリーミング動画（YouTube等）には対応していません。
+                <!-- ステータス表示 -->
+                <div class="status-box" id="statusBox">
+                    <p id="statusText">準備完了です。URLを入力して「リンクを抽出」をクリックしてください。</p>
+                </div>
+                
+                <!-- ローダー -->
+                <div class="loader" id="loader">
+                    <div class="spinner"></div>
+                    <h3>ページを解析中...</h3>
+                    <p>CORSプロキシ経由で取得中です。最大30秒程度かかることがあります。</p>
+                </div>
+                
+                <!-- 詳細設定 -->
+                <div class="details-section">
+                    <h3><i class="fas fa-cog"></i> 詳細設定</h3>
+                    <div class="settings">
+                        <div class="setting-item">
+                            <input type="checkbox" id="enableProxy" checked>
+                            <label for="enableProxy">CORSプロキシを使用する</label>
+                        </div>
+                        <div class="setting-item">
+                            <input type="checkbox" id="filterDuplicates" checked>
+                            <label for="filterDuplicates">重複リンクを除外する</label>
+                        </div>
+                        <div class="setting-item">
+                            <input type="checkbox" id="autoPreview" checked>
+                            <label for="autoPreview">自動プレビューを有効にする</label>
+                        </div>
+                    </div>
                 </div>
             </div>
-            
-            <!-- ローディング表示 -->
-            <div class="loader" id="loader">
-                <div class="spinner"></div>
-                <h3>動画リンクを探しています...</h3>
-                <p>最大30秒ほどかかることがあります。ページが大きい場合は時間がかかる場合があります。</p>
+
+            <!-- タブナビゲーション -->
+            <div class="tab-nav">
+                <button class="tab-btn active" data-tab="videos">
+                    <i class="fas fa-video"></i> 動画リンク
+                </button>
+                <button class="tab-btn" data-tab="images">
+                    <i class="fas fa-image"></i> 画像リンク
+                </button>
+                <button class="tab-btn" data-tab="stats">
+                    <i class="fas fa-chart-bar"></i> 統計情報
+                </button>
             </div>
-            
-            <!-- エラーメッセージ -->
-            <div class="error-message" id="errorMessage">
-                <h3><i class="fas fa-exclamation-triangle"></i> エラーが発生しました</h3>
-                <p id="errorText"></p>
-                <p style="margin-top: 10px;">ヒント: CORS制限がある場合は、<a href="https://cors-anywhere.herokuapp.com/" target="_blank">CORS Anywhere</a>などのプロキシを経由すると正常に動作することがあります。</p>
-            </div>
-            
-            <!-- 結果表示セクション -->
-            <div class="results-section hidden" id="resultsSection">
+
+            <!-- 動画タブ -->
+            <div class="results-section tab-content active" id="videos">
                 <div class="results-header">
-                    <h2>抽出された動画リンク</h2>
-                    <div id="resultsCount">0件</div>
+                    <h2><i class="fas fa-video"></i> 動画リンク</h2>
+                    <div class="results-count" id="videoCount">0件</div>
                 </div>
                 
-                <!-- タブナビゲーション -->
-                <div class="tab-nav">
-                    <button class="tab-btn active" data-tab="allVideos">
-                        <i class="fas fa-list"></i> すべての動画
-                    </button>
-                    <button class="tab-btn" data-tab="mp4Videos">
-                        <i class="fas fa-file-video"></i> MP4形式
-                    </button>
-                    <button class="tab-btn" data-tab="streamVideos">
-                        <i class="fas fa-broadcast-tower"></i> ストリーム形式
-                    </button>
+                <div class="media-grid" id="videoGrid">
+                    <!-- 動画カードがここに表示されます -->
                 </div>
                 
-                <!-- すべての動画タブ -->
-                <div class="tab-content active" id="allVideos">
-                    <div class="video-list" id="videoList">
-                        <!-- 動画リンクがここに表示されます -->
-                    </div>
-                    
-                    <div class="empty-state" id="emptyState">
-                        <i class="fas fa-film"></i>
-                        <h3>動画リンクが見つかりませんでした</h3>
-                        <p>ページ内に動画リンクがないか、またはCORS制限によりアクセスできません。</p>
-                    </div>
-                </div>
-                
-                <!-- MP4タブ -->
-                <div class="tab-content" id="mp4Videos">
-                    <div class="video-list" id="mp4List">
-                        <!-- MP4動画がここに表示されます -->
-                    </div>
-                    
-                    <div class="empty-state" id="emptyMp4State">
-                        <i class="fas fa-file-video"></i>
-                        <h3>MP4動画が見つかりませんでした</h3>
-                    </div>
-                </div>
-                
-                <!-- ストリームタブ -->
-                <div class="tab-content" id="streamVideos">
-                    <div class="video-list" id="streamList">
-                        <!-- ストリーム動画がここに表示されます -->
-                    </div>
-                    
-                    <div class="empty-state" id="emptyStreamState">
-                        <i class="fas fa-broadcast-tower"></i>
-                        <h3>ストリーム動画が見つかりませんでした</h3>
-                    </div>
+                <div class="empty-state" id="emptyVideos">
+                    <i class="fas fa-film"></i>
+                    <h3>動画リンクが見つかりませんでした</h3>
+                    <p>このページには動画リンクがないか、CORS制限によりアクセスできません。</p>
                 </div>
             </div>
-        </div>
-        
+
+            <!-- 画像タブ -->
+            <div class="results-section tab-content" id="images">
+                <div class="results-header">
+                    <h2><i class="fas fa-image"></i> 画像リンク</h2>
+                    <div class="results-count" id="imageCount">0件</div>
+                </div>
+                
+                <div class="media-grid" id="imageGrid">
+                    <!-- 画像カードがここに表示されます -->
+                </div>
+                
+                <div class="empty-state" id="emptyImages">
+                    <i class="fas fa-image"></i>
+                    <h3>画像リンクが見つかりませんでした</h3>
+                    <p>このページには画像リンクがないか、CORS制限によりアクセスできません。</p>
+                </div>
+            </div>
+
+            <!-- 統計タブ -->
+            <div class="results-section tab-content" id="stats">
+                <div class="results-header">
+                    <h2><i class="fas fa-chart-bar"></i> 統計情報</h2>
+                </div>
+                
+                <div class="stats-container" id="statsContainer">
+                    <p>リンクを抽出すると、ここに詳細な統計情報が表示されます。</p>
+                </div>
+            </div>
+        </main>
+
         <footer>
-            <p>静的動画リンク抽出ツール &copy; 2023 | サーバー不要で動作します | 教育・学習目的での使用を推奨します</p>
+            <p>静的動画・画像リンク抽出ツール &copy; 2024 | 完全静的HTML・サーバー不要 | 教育目的での使用を推奨します</p>
+            <p style="margin-top: 10px; font-size: 0.85rem;">
+                <i class="fas fa-exclamation-triangle"></i> 著作権を尊重し、動画・画像のダウンロード前に権利者の許可を得てください。
+            </p>
         </footer>
     </div>
 
     <script>
-        // グローバル変数
-        let currentVideos = [];
+        // ==================== 設定定数 ====================
+        const CORS_PROXY_URL = 'https://api.allorigins.win/get?url=';
+        const DEFAULT_PROXY_URL = 'https://corsproxy.io/?';
         
-        // DOM要素の取得
-        const urlInput = document.getElementById('urlInput');
-        const crawlBtn = document.getElementById('crawlBtn');
-        const loader = document.getElementById('loader');
-        const errorMessage = document.getElementById('errorMessage');
-        const errorText = document.getElementById('errorText');
-        const resultsSection = document.getElementById('resultsSection');
-        const resultsCount = document.getElementById('resultsCount');
-        const videoList = document.getElementById('videoList');
-        const mp4List = document.getElementById('mp4List');
-        const streamList = document.getElementById('streamList');
-        const emptyState = document.getElementById('emptyState');
-        const emptyMp4State = document.getElementById('emptyMp4State');
-        const emptyStreamState = document.getElementById('emptyStreamState');
-        const tabBtns = document.querySelectorAll('.tab-btn');
-        const tabContents = document.querySelectorAll('.tab-content');
-        
-        // 動画ファイル形式の正規表現
-        const videoPatterns = {
+        // 動画ファイルパターン
+        const VIDEO_PATTERNS = {
             mp4: /\.(mp4|m4v)(\?.*)?$/i,
             webm: /\.(webm)(\?.*)?$/i,
             ogg: /\.(ogv|ogg)(\?.*)?$/i,
@@ -473,240 +660,524 @@
             mpeg: /\.(mpeg|mpg)(\?.*)?$/i
         };
         
-        // ストリーミング形式かどうかを判定
-        function isStreamingFormat(url) {
-            return videoPatterns.m3u8.test(url) || videoPatterns.mpd.test(url);
+        // 画像ファイルパターン
+        const IMAGE_PATTERNS = {
+            jpg: /\.(jpg|jpeg)(\?.*)?$/i,
+            png: /\.(png)(\?.*)?$/i,
+            gif: /\.(gif)(\?.*)?$/i,
+            bmp: /\.(bmp)(\?.*)?$/i,
+            svg: /\.(svg)(\?.*)?$/i,
+            webp: /\.(webp)(\?.*)?$/i,
+            ico: /\.(ico)(\?.*)?$/i
+        };
+        
+        // ==================== グローバル変数 ====================
+        let currentCrawlData = {
+            videos: [],
+            images: [],
+            sourceUrl: '',
+            crawlTime: null
+        };
+        
+        // ==================== DOM要素 ====================
+        const urlInput = document.getElementById('urlInput');
+        const crawlBtn = document.getElementById('crawlBtn');
+        const statusBox = document.getElementById('statusBox');
+        const statusText = document.getElementById('statusText');
+        const loader = document.getElementById('loader');
+        const videoGrid = document.getElementById('videoGrid');
+        const imageGrid = document.getElementById('imageGrid');
+        const videoCount = document.getElementById('videoCount');
+        const imageCount = document.getElementById('imageCount');
+        const emptyVideos = document.getElementById('emptyVideos');
+        const emptyImages = document.getElementById('emptyImages');
+        const statsContainer = document.getElementById('statsContainer');
+        
+        // 設定要素
+        const enableProxy = document.getElementById('enableProxy');
+        const filterDuplicates = document.getElementById('filterDuplicates');
+        const autoPreview = document.getElementById('autoPreview');
+        
+        // ==================== ユーティリティ関数 ====================
+        
+        // ステータス表示
+        function showStatus(message, type = 'info') {
+            statusText.textContent = message;
+            statusBox.className = 'status-box active';
+            
+            if (type === 'error') {
+                statusBox.classList.add('error');
+                statusBox.classList.remove('success');
+            } else if (type === 'success') {
+                statusBox.classList.add('success');
+                statusBox.classList.remove('error');
+            } else {
+                statusBox.classList.remove('error', 'success');
+            }
         }
         
-        // 動画タイプを取得
-        function getVideoType(url) {
-            for (const [type, pattern] of Object.entries(videoPatterns)) {
+        // ローダー表示制御
+        function setLoader(visible) {
+            loader.classList.toggle('active', visible);
+        }
+        
+        // ボタン状態制御
+        function setButtonState(enabled) {
+            crawlBtn.disabled = !enabled;
+        }
+        
+        // URLの正規化
+        function normalizeUrl(url, baseUrl) {
+            try {
+                // すでに完全なURLの場合
+                if (url.startsWith('http://') || url.startsWith('https://')) {
+                    return url;
+                }
+                
+                // 相対URLの場合
+                const base = new URL(baseUrl);
+                return new URL(url, base).href;
+            } catch (error) {
+                console.warn('URLの正規化に失敗:', url, error);
+                return null;
+            }
+        }
+        
+        // メディアタイプの判定
+        function getMediaType(url) {
+            // 動画タイプのチェック
+            for (const [type, pattern] of Object.entries(VIDEO_PATTERNS)) {
                 if (pattern.test(url)) {
-                    return type.toUpperCase();
+                    return { type: 'video', format: type.toUpperCase() };
                 }
             }
-            return 'VIDEO';
+            
+            // 画像タイプのチェック
+            for (const [type, pattern] of Object.entries(IMAGE_PATTERNS)) {
+                if (pattern.test(url)) {
+                    return { type: 'image', format: type.toUpperCase() };
+                }
+            }
+            
+            return null;
         }
         
-        // 動画リンクを抽出する関数
-        async function extractVideoLinks(url) {
+        // ファイル名の抽出
+        function getFileName(url) {
             try {
-                // ローディング表示
-                loader.classList.add('active');
-                errorMessage.classList.remove('active');
-                resultsSection.classList.add('hidden');
-                
-                // URLのバリデーション
-                if (!url || !url.startsWith('http')) {
-                    throw new Error('有効なURLを入力してください。http:// または https:// で始まる必要があります。');
-                }
-                
-                // CORS問題を回避するためにプロキシ経由で取得
-                // 注意: 実際の運用では専用のプロキシサーバーが必要になる場合があります
-                const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
-                
-                // ページのHTMLを取得
-                const response = await fetch(proxyUrl);
-                
-                if (!response.ok) {
-                    throw new Error(`ページの取得に失敗しました (ステータス: ${response.status})`);
-                }
-                
-                const data = await response.json();
-                const htmlContent = data.contents;
-                
-                // HTMLから動画リンクを抽出
-                const videos = [];
-                
-                // 方法1: videoタグのsrc属性を抽出
-                const videoSrcMatches = htmlContent.match(/<video[^>]+src=["']([^"']+)["'][^>]*>/gi) || [];
-                for (const match of videoSrcMatches) {
-                    const srcMatch = match.match(/src=["']([^"']+)["']/i);
-                    if (srcMatch && srcMatch[1]) {
-                        const videoUrl = srcMatch[1];
-                        // 相対URLを絶対URLに変換
-                        const absoluteUrl = new URL(videoUrl, url).href;
-                        videos.push(absoluteUrl);
+                const urlObj = new URL(url);
+                const pathname = urlObj.pathname;
+                return pathname.split('/').pop() || 'unknown';
+            } catch (error) {
+                const parts = url.split('/');
+                return parts.pop() || 'unknown';
+            }
+        }
+        
+        // ==================== メディア抽出ロジック ====================
+        
+        // HTMLからメディアリンクを抽出
+        function extractMediaFromHtml(html, baseUrl) {
+            const videos = new Set();
+            const images = new Set();
+            
+            // DOMパーサーを使用
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            
+            // 1. videoタグから抽出
+            doc.querySelectorAll('video').forEach(video => {
+                // src属性
+                const src = video.getAttribute('src');
+                if (src) {
+                    const normalized = normalizeUrl(src, baseUrl);
+                    if (normalized && getMediaType(normalized)?.type === 'video') {
+                        videos.add(normalized);
                     }
                 }
                 
-                // 方法2: sourceタグのsrc属性を抽出
-                const sourceMatches = htmlContent.match(/<source[^>]+src=["']([^"']+)["'][^>]*>/gi) || [];
-                for (const match of sourceMatches) {
-                    const srcMatch = match.match(/src=["']([^"']+)["']/i);
-                    if (srcMatch && srcMatch[1]) {
-                        const videoUrl = srcMatch[1];
-                        // 相対URLを絶対URLに変換
-                        const absoluteUrl = new URL(videoUrl, url).href;
-                        videos.push(absoluteUrl);
+                // sourceタグ
+                video.querySelectorAll('source').forEach(source => {
+                    const sourceSrc = source.getAttribute('src');
+                    if (sourceSrc) {
+                        const normalized = normalizeUrl(sourceSrc, baseUrl);
+                        if (normalized && getMediaType(normalized)?.type === 'video') {
+                            videos.add(normalized);
+                        }
+                    }
+                });
+                
+                // poster属性 (サムネイル画像)
+                const poster = video.getAttribute('poster');
+                if (poster) {
+                    const normalized = normalizeUrl(poster, baseUrl);
+                    if (normalized && getMediaType(normalized)?.type === 'image') {
+                        images.add(normalized);
+                    }
+                }
+            });
+            
+            // 2. imgタグから抽出
+            doc.querySelectorAll('img').forEach(img => {
+                const src = img.getAttribute('src');
+                if (src) {
+                    const normalized = normalizeUrl(src, baseUrl);
+                    if (normalized && getMediaType(normalized)?.type === 'image') {
+                        images.add(normalized);
                     }
                 }
                 
-                // 方法3: 動画ファイルへの直接リンクを検出
-                const videoFilePattern = /(https?:\/\/[^"'\s<>]+?\.(mp4|webm|ogg|ogv|mov|avi|wmv|flv|mkv|m3u8|mpd|ts|mpeg|mpg|m4v))(?=["'\s<>])/gi;
-                const directMatches = htmlContent.match(videoFilePattern) || [];
-                
-                for (const match of directMatches) {
-                    // 既に追加されていないか確認
-                    if (!videos.includes(match)) {
-                        videos.push(match);
-                    }
+                // srcset属性
+                const srcset = img.getAttribute('srcset');
+                if (srcset) {
+                    srcset.split(',').forEach(part => {
+                        const src = part.trim().split(' ')[0];
+                        if (src) {
+                            const normalized = normalizeUrl(src, baseUrl);
+                            if (normalized && getMediaType(normalized)?.type === 'image') {
+                                images.add(normalized);
+                            }
+                        }
+                    });
                 }
-                
-                // 方法4: aタグのhrefで動画ファイルを検出
-                const hrefPattern = /<a[^>]+href=["']([^"']+\.(mp4|webm|ogg|ogv|mov|avi|wmv|flv|mkv|m3u8|mpd|ts|mpeg|mpg|m4v))["'][^>]*>/gi;
-                const hrefMatches = htmlContent.match(hrefPattern) || [];
-                
-                for (const match of hrefMatches) {
-                    const hrefMatch = match.match(/href=["']([^"']+)["']/i);
-                    if (hrefMatch && hrefMatch[1]) {
-                        const videoUrl = hrefMatch[1];
-                        // 相対URLを絶対URLに変換
-                        const absoluteUrl = new URL(videoUrl, url).href;
-                        if (!videos.includes(absoluteUrl)) {
-                            videos.push(absoluteUrl);
+            });
+            
+            // 3. aタグから抽出 (直接リンク)
+            doc.querySelectorAll('a[href]').forEach(link => {
+                const href = link.getAttribute('href');
+                if (href) {
+                    const normalized = normalizeUrl(href, baseUrl);
+                    if (normalized) {
+                        const mediaType = getMediaType(normalized);
+                        if (mediaType?.type === 'video') {
+                            videos.add(normalized);
+                        } else if (mediaType?.type === 'image') {
+                            images.add(normalized);
                         }
                     }
                 }
-                
-                // 重複を削除
-                const uniqueVideos = [...new Set(videos)];
-                
-                // 結果を返す
-                return uniqueVideos;
-                
-            } catch (error) {
-                console.error('エラー:', error);
-                throw error;
-            } finally {
-                loader.classList.remove('active');
+            });
+            
+            // 4. 正規表現でHTML全体から抽出 (フォールバック)
+            const htmlText = html;
+            
+            // 動画リンクの正規表現パターン
+            const videoRegex = /(https?:\/\/[^"'<>)\s]+?\.(mp4|webm|ogg|ogv|mov|avi|wmv|flv|mkv|m3u8|mpd|ts|mpeg|mpg|m4v))(?=["'<>)\s]|$)/gi;
+            let match;
+            while ((match = videoRegex.exec(htmlText)) !== null) {
+                const url = match[1];
+                const normalized = normalizeUrl(url, baseUrl);
+                if (normalized) {
+                    videos.add(normalized);
+                }
             }
+            
+            // 画像リンクの正規表現パターン
+            const imageRegex = /(https?:\/\/[^"'<>)\s]+?\.(jpg|jpeg|png|gif|bmp|svg|webp|ico))(?=["'<>)\s]|$)/gi;
+            while ((match = imageRegex.exec(htmlText)) !== null) {
+                const url = match[1];
+                const normalized = normalizeUrl(url, baseUrl);
+                if (normalized) {
+                    images.add(normalized);
+                }
+            }
+            
+            // 重複排除の設定
+            const shouldFilterDuplicates = filterDuplicates.checked;
+            
+            return {
+                videos: shouldFilterDuplicates ? Array.from(videos) : Array.from(videos),
+                images: shouldFilterDuplicates ? Array.from(images) : Array.from(images)
+            };
         }
         
-        // 動画リストを表示する関数
-        function displayVideos(videos) {
-            // グローバル変数を更新
-            currentVideos = videos;
+        // ==================== 表示関数 ====================
+        
+        // 動画カードの作成
+        function createVideoCard(videoUrl, index) {
+            const mediaType = getMediaType(videoUrl);
+            const fileName = getFileName(videoUrl);
+            const format = mediaType?.format || 'VIDEO';
             
-            // 結果数を更新
-            resultsCount.textContent = `${videos.length}件`;
+            const card = document.createElement('div');
+            card.className = 'media-card';
+            card.innerHTML = `
+                <div class="media-badge">${format}</div>
+                <div class="media-preview">
+                    ${autoPreview.checked ? 
+                        `<video controls preload="metadata" style="max-width:100%; max-height:100%;">
+                            <source src="${videoUrl}" type="video/mp4">
+                            お使いのブラウザは動画タグをサポートしていません。
+                        </video>` : 
+                        `<i class="fas fa-video" style="font-size: 3rem; color: var(--accent-primary);"></i>`
+                    }
+                </div>
+                <div class="media-info">
+                    <h3 title="${fileName}">動画 #${index + 1}: ${fileName.length > 30 ? fileName.substring(0, 30) + '...' : fileName}</h3>
+                    <div class="media-url" title="${videoUrl}">${videoUrl.length > 50 ? videoUrl.substring(0, 50) + '...' : videoUrl}</div>
+                </div>
+                <div class="media-actions">
+                    <a href="${videoUrl}" target="_blank" class="action-btn open">
+                        <i class="fas fa-external-link-alt"></i> 開く
+                    </a>
+                    <a href="${videoUrl}" download="${fileName}" class="action-btn download">
+                        <i class="fas fa-download"></i> 保存
+                    </a>
+                    <button class="action-btn copy" onclick="copyToClipboard('${videoUrl.replace(/'/g, "\\'")}')">
+                        <i class="far fa-copy"></i> コピー
+                    </button>
+                </div>
+            `;
             
-            // タブをリセット
-            resetTabs();
+            return card;
+        }
+        
+        // 画像カードの作成
+        function createImageCard(imageUrl, index) {
+            const mediaType = getMediaType(imageUrl);
+            const fileName = getFileName(imageUrl);
+            const format = mediaType?.format || 'IMAGE';
             
-            // 結果セクションを表示
-            resultsSection.classList.remove('hidden');
+            const card = document.createElement('div');
+            card.className = 'media-card';
+            card.innerHTML = `
+                <div class="media-badge">${format}</div>
+                <div class="media-preview">
+                    ${autoPreview.checked ? 
+                        `<img src="${imageUrl}" alt="${fileName}" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\\'fas fa-image\\' style=\\'font-size: 3rem; color: var(--accent-primary);\\'></i>';" style="max-width:100%; max-height:100%; object-fit: contain;">` : 
+                        `<i class="fas fa-image" style="font-size: 3rem; color: var(--accent-primary);"></i>`
+                    }
+                </div>
+                <div class="media-info">
+                    <h3 title="${fileName}">画像 #${index + 1}: ${fileName.length > 30 ? fileName.substring(0, 30) + '...' : fileName}</h3>
+                    <div class="media-url" title="${imageUrl}">${imageUrl.length > 50 ? imageUrl.substring(0, 50) + '...' : imageUrl}</div>
+                </div>
+                <div class="media-actions">
+                    <a href="${imageUrl}" target="_blank" class="action-btn open">
+                        <i class="fas fa-external-link-alt"></i> 開く
+                    </a>
+                    <a href="${imageUrl}" download="${fileName}" class="action-btn download">
+                        <i class="fas fa-download"></i> 保存
+                    </a>
+                    <button class="action-btn copy" onclick="copyToClipboard('${imageUrl.replace(/'/g, "\\'")}')">
+                        <i class="far fa-copy"></i> コピー
+                    </button>
+                </div>
+            `;
             
-            // 結果が空の場合
-            if (videos.length === 0) {
-                emptyState.style.display = 'block';
-                emptyMp4State.style.display = 'block';
-                emptyStreamState.style.display = 'block';
-                videoList.innerHTML = '';
-                mp4List.innerHTML = '';
-                streamList.innerHTML = '';
-                return;
+            return card;
+        }
+        
+        // 結果の表示
+        function displayResults(videos, images) {
+            // 動画結果を表示
+            videoGrid.innerHTML = '';
+            if (videos.length > 0) {
+                emptyVideos.style.display = 'none';
+                videos.forEach((video, index) => {
+                    videoGrid.appendChild(createVideoCard(video, index));
+                });
+            } else {
+                emptyVideos.style.display = 'block';
             }
+            videoCount.textContent = `${videos.length}件`;
             
-            // 結果がある場合
-            emptyState.style.display = 'none';
+            // 画像結果を表示
+            imageGrid.innerHTML = '';
+            if (images.length > 0) {
+                emptyImages.style.display = 'none';
+                images.forEach((image, index) => {
+                    imageGrid.appendChild(createImageCard(image, index));
+                });
+            } else {
+                emptyImages.style.display = 'block';
+            }
+            imageCount.textContent = `${images.length}件`;
             
-            // すべての動画リストをクリア
-            videoList.innerHTML = '';
-            mp4List.innerHTML = '';
-            streamList.innerHTML = '';
+            // 統計情報を更新
+            updateStats(videos, images);
             
-            let mp4Count = 0;
-            let streamCount = 0;
+            // データを保存
+            currentCrawlData = {
+                videos,
+                images,
+                sourceUrl: urlInput.value,
+                crawlTime: new Date()
+            };
+        }
+        
+        // 統計情報の更新
+        function updateStats(videos, images) {
+            const videoFormats = {};
+            const imageFormats = {};
             
-            // 動画を表示
-            videos.forEach((videoUrl, index) => {
-                const videoType = getVideoType(videoUrl);
-                const isStreaming = isStreamingFormat(videoUrl);
-                
-                // 動画アイテムを作成
-                const videoItem = document.createElement('div');
-                videoItem.className = 'video-item';
-                videoItem.innerHTML = `
-                    <div class="video-header">
-                        <h3>動画 #${index + 1}</h3>
-                        <span class="video-type">${videoType}</span>
-                    </div>
-                    <div class="video-source">${videoUrl}</div>
-                    <div class="video-actions">
-                        <a href="${videoUrl}" target="_blank" class="btn-secondary">
-                            <i class="fas fa-external-link-alt"></i> リンクを開く
-                        </a>
-                        <a href="${videoUrl}" download class="btn-secondary">
-                            <i class="fas fa-download"></i> ダウンロード
-                        </a>
-                        <button class="btn-secondary copy-btn" data-url="${videoUrl}">
-                            <i class="far fa-copy"></i> リンクをコピー
-                        </button>
-                    </div>
-                `;
-                
-                // すべての動画リストに追加
-                videoList.appendChild(videoItem.cloneNode(true));
-                
-                // タイプ別に追加
-                if (videoType === 'MP4' || videoType === 'M4V') {
-                    mp4Count++;
-                    mp4List.appendChild(videoItem.cloneNode(true));
-                } else if (isStreaming) {
-                    streamCount++;
-                    streamList.appendChild(videoItem);
+            // 動画フォーマットの集計
+            videos.forEach(video => {
+                const type = getMediaType(video);
+                if (type) {
+                    videoFormats[type.format] = (videoFormats[type.format] || 0) + 1;
                 }
             });
             
-            // 空の状態表示を制御
-            emptyMp4State.style.display = mp4Count === 0 ? 'block' : 'none';
-            emptyStreamState.style.display = streamCount === 0 ? 'block' : 'none';
+            // 画像フォーマットの集計
+            images.forEach(image => {
+                const type = getMediaType(image);
+                if (type) {
+                    imageFormats[type.format] = (imageFormats[type.format] || 0) + 1;
+                }
+            });
             
-            // コピーボタンのイベントを追加
-            document.querySelectorAll('.copy-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const urlToCopy = this.getAttribute('data-url');
-                    navigator.clipboard.writeText(urlToCopy).then(() => {
-                        // 一時的にボタンのテキストを変更
-                        const originalHTML = this.innerHTML;
-                        this.innerHTML = '<i class="fas fa-check"></i> コピー完了';
-                        this.style.background = '#4CAF50';
-                        this.style.color = 'white';
-                        this.style.borderColor = '#4CAF50';
-                        
-                        setTimeout(() => {
-                            this.innerHTML = originalHTML;
-                            this.style.background = '';
-                            this.style.color = '';
-                            this.style.borderColor = '';
-                        }, 2000);
-                    });
-                });
+            // 統計HTMLの生成
+            let statsHtml = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                    <div style="background: var(--surface-secondary); padding: 20px; border-radius: 10px;">
+                        <h3><i class="fas fa-video"></i> 動画統計</h3>
+                        <p>総数: <strong>${videos.length}</strong> 件</p>
+                        <div style="margin-top: 10px;">
+                            ${Object.entries(videoFormats).map(([format, count]) => 
+                                `<p>${format}: ${count}件</p>`
+                            ).join('')}
+                        </div>
+                    </div>
+                    <div style="background: var(--surface-secondary); padding: 20px; border-radius: 10px;">
+                        <h3><i class="fas fa-image"></i> 画像統計</h3>
+                        <p>総数: <strong>${images.length}</strong> 件</p>
+                        <div style="margin-top: 10px;">
+                            ${Object.entries(imageFormats).map(([format, count]) => 
+                                `<p>${format}: ${count}件</p>`
+                            ).join('')}
+                        </div>
+                    </div>
+                    <div style="background: var(--surface-secondary); padding: 20px; border-radius: 10px;">
+                        <h3><i class="fas fa-info-circle"></i> 詳細</h3>
+                        <p>取得元: <br><code style="word-break: break-all;">${urlInput.value}</code></p>
+                        <p>取得日時: ${new Date().toLocaleString('ja-JP')}</p>
+                        <p>総メディア数: <strong>${videos.length + images.length}</strong> 件</p>
+                    </div>
+                </div>
+            `;
+            
+            statsContainer.innerHTML = statsHtml;
+        }
+        
+        // ==================== コア機能 ====================
+        
+        // クリップボードにコピー
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showStatus('リンクをクリップボードにコピーしました: ' + text.substring(0, 60) + '...', 'success');
+            }).catch(err => {
+                showStatus('クリップボードへのコピーに失敗しました: ' + err, 'error');
             });
         }
         
-        // タブをリセットする関数
-        function resetTabs() {
-            // すべてのタブコンテンツを非表示
-            tabContents.forEach(tab => tab.classList.remove('active'));
-            // すべてのタブボタンを非アクティブに
-            tabBtns.forEach(btn => btn.classList.remove('active'));
+        // メインのクロール関数
+        async function performCrawl() {
+            const url = urlInput.value.trim();
             
-            // 最初のタブをアクティブに
-            if (tabContents.length > 0) tabContents[0].classList.add('active');
-            if (tabBtns.length > 0) tabBtns[0].classList.add('active');
+            // 入力検証
+            if (!url) {
+                showStatus('URLを入力してください。', 'error');
+                return;
+            }
+            
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                showStatus('URLは "http://" または "https://" で始めてください。', 'error');
+                return;
+            }
+            
+            // UI状態の設定
+            setButtonState(false);
+            setLoader(true);
+            showStatus('対象ページの取得を開始しています...', 'info');
+            
+            try {
+                // プロキシの使用設定
+                const useProxy = enableProxy.checked;
+                let targetUrl = url;
+                
+                if (useProxy) {
+                    // ランダムにプロキシを選択（冗長性のため）
+                    const proxyChoice = Math.random() > 0.5 ? CORS_PROXY_URL : DEFAULT_PROXY_URL;
+                    targetUrl = proxyChoice + encodeURIComponent(url);
+                    showStatus('CORSプロキシ経由でページを取得中...', 'info');
+                }
+                
+                // ページの取得
+                const response = await fetch(targetUrl, {
+                    headers: useProxy ? {} : {
+                        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTPエラー: ${response.status} ${response.statusText}`);
+                }
+                
+                // レスポンスの処理
+                let htmlContent;
+                if (useProxy) {
+                    const data = await response.json();
+                    htmlContent = data.contents;
+                } else {
+                    htmlContent = await response.text();
+                }
+                
+                showStatus('ページの取得が完了しました。メディアリンクを抽出中...', 'info');
+                
+                // メディアリンクの抽出
+                const { videos, images } = extractMediaFromHtml(htmlContent, url);
+                
+                // 結果の表示
+                displayResults(videos, images);
+                
+                // 成功メッセージ
+                showStatus(
+                    `完了！ 動画: ${videos.length}件, 画像: ${images.length}件 のリンクを抽出しました。`,
+                    'success'
+                );
+                
+            } catch (error) {
+                console.error('クロールエラー:', error);
+                showStatus(
+                    `エラー: ${error.message}。CORS制限やネットワーク問題の可能性があります。`,
+                    'error'
+                );
+                
+                // エラー時に結果をクリア
+                displayResults([], []);
+            } finally {
+                setLoader(false);
+                setButtonState(true);
+            }
         }
         
-        // タブ切り替えのイベントリスナー
-        tabBtns.forEach(btn => {
+        // ==================== イベントリスナー ====================
+        
+        // 抽出ボタンのクリック
+        crawlBtn.addEventListener('click', performCrawl);
+        
+        // Enterキーでの実行
+        urlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performCrawl();
+            }
+        });
+        
+        // タブ切り替え
+        document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', function() {
                 const tabId = this.getAttribute('data-tab');
                 
                 // すべてのタブコンテンツを非表示
-                tabContents.forEach(tab => tab.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
                 // すべてのタブボタンを非アクティブに
-                tabBtns.forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
                 
                 // 選択したタブをアクティブに
                 document.getElementById(tabId).classList.add('active');
@@ -714,61 +1185,33 @@
             });
         });
         
-        // 抽出ボタンのクリックイベント
-        crawlBtn.addEventListener('click', async () => {
-            const url = urlInput.value.trim();
+        // 初期化
+        function init() {
+            showStatus('準備完了です。URLを入力して「リンクを抽出」をクリックしてください。', 'info');
             
-            if (!url) {
-                errorText.textContent = 'URLを入力してください。';
-                errorMessage.classList.add('active');
-                return;
-            }
+            // サンプルURLの設定（オプション）
+            const sampleUrls = [
+                'https://www.w3schools.com/html/mov_bbb.mp4',
+                'https://www.w3schools.com/html/movie.mp4',
+                'https://www.w3schools.com/html/pic_trulli.jpg',
+                'https://www.w3schools.com/html/img_girl.jpg'
+            ];
             
-            // ボタンを無効化
-            crawlBtn.disabled = true;
-            crawlBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 抽出中...';
-            
-            try {
-                const videos = await extractVideoLinks(url);
-                displayVideos(videos);
-            } catch (error) {
-                errorText.textContent = error.message;
-                errorMessage.classList.add('active');
-                console.error('エラー詳細:', error);
-            } finally {
-                // ボタンを有効化
-                crawlBtn.disabled = false;
-                crawlBtn.innerHTML = '<i class="fas fa-search"></i> 動画リンクを抽出';
-            }
-        });
+            // サンプルデータで初期表示（必要に応じてコメント解除）
+            // setTimeout(() => {
+            //     displayResults(
+            //         sampleUrls.filter(url => getMediaType(url)?.type === 'video'),
+            //         sampleUrls.filter(url => getMediaType(url)?.type === 'image')
+            //     );
+            // }, 1000);
+        }
         
-        // Enterキーで実行
-        urlInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                crawlBtn.click();
-            }
-        });
+        // ページ読み込み時の初期化
+        document.addEventListener('DOMContentLoaded', init);
         
-        // サンプルURLの追加 (デモ用)
-        urlInput.value = '';
-        
-        // デモ用のサンプルボタン (オプション)
-        const sampleUrls = [
-            'https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4',
-            'https://www.w3schools.com/html/movie.mp4',
-            'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-            'https://www.html5rocks.com/en/tutorials/video/basics/devstories.webm',
-            'https://www.w3schools.com/html/mov_bbb.ogg'
-        ];
-        
-        // 初期化時にサンプルを表示しないが、必要に応じてコメントを外して有効化できます
-        // setTimeout(() => {
-        //     displayVideos(sampleUrls);
-        // }, 500);
-        
-        // CORS問題の説明を表示
-        console.log('注意: このツールはCORS制限のために一部のサイトでは動作しない場合があります。');
-        console.log('実際の動画サイトでは、専用のバックエンドプロキシサーバーが必要になることがあります。');
+        // グローバル関数のエクスポート
+        window.copyToClipboard = copyToClipboard;
+        window.performCrawl = performCrawl;
     </script>
 </body>
 </html>
